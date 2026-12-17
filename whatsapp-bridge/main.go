@@ -54,7 +54,7 @@ func NewMessageStore() (*MessageStore, error) {
 	}
 
 	// Open SQLite database for messages
-	db, err := sql.Open("sqlite3", "file:store/messages.db?_foreign_keys=on")
+	db, err := sql.Open("sqlite3", "file:store/messages.db?_foreign_keys=on&_journal_mode=WAL&_busy_timeout=10000&_synchronous=NORMAL")
 	if err != nil {
 		return nil, fmt.Errorf("failed to open message database: %v", err)
 	}
@@ -84,10 +84,36 @@ func NewMessageStore() (*MessageStore, error) {
 			PRIMARY KEY (id, chat_jid),
 			FOREIGN KEY (chat_jid) REFERENCES chats(jid)
 		);
+
+		CREATE INDEX IF NOT EXISTS idx_messages_chat_ts ON messages(chat_jid, timestamp);
+
+		-- Durable queue of LIVE incoming messages only (never history sync, never outgoing).
+		CREATE TABLE IF NOT EXISTS agent_inbox (
+			seq INTEGER PRIMARY KEY AUTOINCREMENT,
+			chat_jid TEXT NOT NULL,
+			message_id TEXT NOT NULL,
+			sender TEXT,
+			content TEXT,
+			media_type TEXT,
+			msg_timestamp TIMESTAMP,
+			created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+			UNIQUE (chat_jid, message_id)
+		);
 	`)
 	if err != nil {
 		db.Close()
 		return nil, fmt.Errorf("failed to create tables: %v", err)
+	}
+
+	// Additive migration: group-mention info for the agent (ignore "duplicate column" on re-run).
+	for _, col := range []string{
+		"ALTER TABLE agent_inbox ADD COLUMN mentioned_me INTEGER DEFAULT 0",
+		"ALTER TABLE agent_inbox ADD COLUMN mention_count INTEGER DEFAULT 0",
+	} {
+		if _, aerr := db.Exec(col); aerr != nil && !strings.Contains(aerr.Error(), "duplicate column") {
+			db.Close()
+			return nil, fmt.Errorf("failed to migrate agent_inbox: %v", aerr)
+		}
 	}
 
 	return &MessageStore{db: db}, nil
@@ -122,6 +148,57 @@ func (store *MessageStore) StoreMessage(id, chatJID, sender, content string, tim
 		id, chatJID, sender, content, timestamp, isFromMe, mediaType, filename, url, mediaKey, fileSHA256, fileEncSHA256, fileLength,
 	)
 	return err
+}
+
+// EnqueueInbox records a live incoming message for the agent worker (idempotent).
+func (store *MessageStore) EnqueueInbox(id, chatJID, sender, content, mediaType string, ts time.Time, mentionedMe bool, mentionCount int) error {
+	me := 0
+	if mentionedMe {
+		me = 1
+	}
+	_, err := store.db.Exec(
+		`INSERT OR IGNORE INTO agent_inbox (chat_jid, message_id, sender, content, media_type, msg_timestamp, mentioned_me, mention_count)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+		chatJID, id, sender, content, mediaType, ts, me, mentionCount,
+	)
+	return err
+}
+
+// extractMentions returns the JIDs @-mentioned in a message (any message type carrying ContextInfo).
+func extractMentions(msg *waProto.Message) []string {
+	if msg == nil {
+		return nil
+	}
+	switch {
+	case msg.GetExtendedTextMessage() != nil:
+		return msg.GetExtendedTextMessage().GetContextInfo().GetMentionedJID()
+	case msg.GetImageMessage() != nil:
+		return msg.GetImageMessage().GetContextInfo().GetMentionedJID()
+	case msg.GetVideoMessage() != nil:
+		return msg.GetVideoMessage().GetContextInfo().GetMentionedJID()
+	case msg.GetDocumentMessage() != nil:
+		return msg.GetDocumentMessage().GetContextInfo().GetMentionedJID()
+	}
+	return nil
+}
+
+// mentionsUser reports whether any mentioned JID belongs to one of the given user parts (phone or LID).
+func mentionsUser(mentions []string, users ...string) bool {
+	for _, m := range mentions {
+		u := m
+		if i := strings.Index(u, "@"); i >= 0 {
+			u = u[:i]
+		}
+		if i := strings.Index(u, ":"); i >= 0 {
+			u = u[:i]
+		}
+		for _, mine := range users {
+			if mine != "" && u == mine {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // Get messages from a chat
@@ -454,6 +531,21 @@ func handleMessage(client *whatsmeow.Client, messageStore *MessageStore, msg *ev
 	if err != nil {
 		logger.Warnf("Failed to store message: %v", err)
 	} else {
+		// Live, incoming, non-status messages feed the agent inbox.
+		if !msg.Info.IsFromMe && chatJID != "status@broadcast" && !strings.HasSuffix(chatJID, "@broadcast") {
+			mentions := extractMentions(msg.Message)
+			myPN, myLID := "", ""
+			if client.Store.ID != nil {
+				myPN = client.Store.ID.User
+			}
+			if !client.Store.LID.IsEmpty() {
+				myLID = client.Store.LID.User
+			}
+			if qerr := messageStore.EnqueueInbox(msg.Info.ID, chatJID, sender, content, mediaType, msg.Info.Timestamp,
+				mentionsUser(mentions, myPN, myLID), len(mentions)); qerr != nil {
+				logger.Warnf("Failed to enqueue inbox item: %v", qerr)
+			}
+		}
 		// Log message reception
 		timestamp := msg.Info.Timestamp.Format("2006-01-02 15:04:05")
 		direction := "←"
@@ -641,7 +733,7 @@ func downloadMedia(client *whatsmeow.Client, messageStore *MessageStore, message
 	}
 
 	// Download the media using whatsmeow client
-	mediaData, err := client.Download(downloader)
+	mediaData, err := client.Download(context.Background(), downloader)
 	if err != nil {
 		return false, "", "", "", fmt.Errorf("failed to download media: %v", err)
 	}
@@ -700,6 +792,11 @@ func startRESTServer(client *whatsmeow.Client, messageStore *MessageStore, port 
 
 		if req.Message == "" && req.MediaPath == "" {
 			http.Error(w, "Message or media path is required", http.StatusBadRequest)
+			return
+		}
+
+		if err := checkMediaPath(req.MediaPath, userHome(), "store", os.TempDir(), mediaAllowedExtra()); err != nil {
+			http.Error(w, err.Error(), http.StatusForbidden)
 			return
 		}
 
@@ -774,16 +871,42 @@ func startRESTServer(client *whatsmeow.Client, messageStore *MessageStore, port 
 		})
 	})
 
-	// Start the server
-	serverAddr := fmt.Sprintf(":%d", port)
+	// Health/status endpoint (no message content)
+	http.HandleFunc("/api/health", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"ok":        true,
+			"connected": client.IsConnected(),
+			"logged_in": client.IsLoggedIn(),
+			"me_jid":    meJID(client),
+			"me_lid":    meLID(client),
+		})
+	})
+
+	// Start the server (loopback only)
+	serverAddr := fmt.Sprintf("127.0.0.1:%d", port)
 	fmt.Printf("Starting REST API server on %s...\n", serverAddr)
 
 	// Run server in a goroutine so it doesn't block
 	go func() {
-		if err := http.ListenAndServe(serverAddr, nil); err != nil {
+		if err := http.ListenAndServe(serverAddr, protect(bridgeSecret, http.DefaultServeMux)); err != nil {
 			fmt.Printf("REST API server error: %v\n", err)
 		}
 	}()
+}
+
+func meJID(client *whatsmeow.Client) string {
+	if client.Store.ID == nil {
+		return ""
+	}
+	return client.Store.ID.ToNonAD().String()
+}
+
+func meLID(client *whatsmeow.Client) string {
+	if client.Store.LID.IsEmpty() {
+		return ""
+	}
+	return client.Store.LID.ToNonAD().String()
 }
 
 func main() {
@@ -800,14 +923,14 @@ func main() {
 		return
 	}
 
-	container, err := sqlstore.New("sqlite3", "file:store/whatsapp.db?_foreign_keys=on", dbLog)
+	container, err := sqlstore.New(context.Background(), "sqlite3", "file:store/whatsapp.db?_foreign_keys=on&_busy_timeout=10000", dbLog)
 	if err != nil {
 		logger.Errorf("Failed to connect to database: %v", err)
 		return
 	}
 
 	// Get device store - This contains session information
-	deviceStore, err := container.GetFirstDevice()
+	deviceStore, err := container.GetFirstDevice(context.Background())
 	if err != nil {
 		if err == sql.ErrNoRows {
 			// No device exists, create one
@@ -906,6 +1029,12 @@ func main() {
 	fmt.Println("\n✓ Connected to WhatsApp! Type 'help' for commands.")
 
 	// Start REST API server
+	secret, err := loadOrCreateSecret(filepath.Join("store", "bridge_secret.txt"))
+	if err != nil {
+		logger.Errorf("Refusing to start the REST API without a secret: %v", err)
+		return
+	}
+	bridgeSecret = secret
 	startRESTServer(client, messageStore, 8080)
 
 	// Create a channel to keep the main goroutine alive
@@ -973,7 +1102,7 @@ func GetChatName(client *whatsmeow.Client, messageStore *MessageStore, jid types
 
 		// If we didn't get a name, try group info
 		if name == "" {
-			groupInfo, err := client.GetGroupInfo(jid)
+			groupInfo, err := client.GetGroupInfo(context.Background(), jid)
 			if err == nil && groupInfo.Name != "" {
 				name = groupInfo.Name
 			} else {
@@ -988,7 +1117,7 @@ func GetChatName(client *whatsmeow.Client, messageStore *MessageStore, jid types
 		logger.Infof("Getting name for contact: %s", chatJID)
 
 		// Just use contact info (full name)
-		contact, err := client.Store.Contacts.GetContact(jid)
+		contact, err := client.Store.Contacts.GetContact(context.Background(), jid)
 		if err == nil && contact.FullName != "" {
 			name = contact.FullName
 		} else if sender != "" {

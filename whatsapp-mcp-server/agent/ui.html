@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy Bot</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--ink:#14161f;--mute:#667085;--line:#e4e7ee;--brand:#4f46e5;--brand-ink:#fff;--ok:#16794c;--ok-bg:#e3f6ec;--warn:#b45309;--warn-bg:#fff1dc;--bad:#b42318;--bad-bg:#fde8e6;--info:#1d4ed8;--info-bg:#e4edff;--bubble-them:#eef0f6;--bubble-bot:#e0e7ff;--shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.05)}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1017;--card:#171a24;--ink:#eceef6;--mute:#9aa3b8;--line:#272c3b;--brand:#818cf8;--brand-ink:#0e1017;--ok:#5fd39a;--ok-bg:#12301f;--warn:#f5b45a;--warn-bg:#35260e;--bad:#ff8a80;--bad-bg:#3a1714;--info:#8fb2ff;--info-bg:#15234a;--bubble-them:#222738;--bubble-bot:#262c55;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:40px;transition:transform .05s,background .15s}
+button:hover{background:var(--bubble-them)}button:active{transform:scale(.98)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.btn-primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:600}.btn-primary:hover{filter:brightness(1.08);background:var(--brand)}
+.btn-danger{background:var(--bad);color:#fff;border-color:var(--bad);font-weight:600}.btn-danger:hover{background:var(--bad);filter:brightness(1.1)}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--mute)}
+input[type=text],textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+textarea{resize:vertical}
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+.logo{font-size:28px}.title{font-weight:700;font-size:18px}.sub{color:var(--mute);font-size:13px}
+.grow{flex:1}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:13px;letter-spacing:.03em}
+.pill i{width:9px;height:9px;border-radius:50%;background:currentColor}
+.pill.live{background:var(--ok-bg);color:var(--ok)}.pill.live i{animation:pulse 1.6s infinite}
+.pill.off{background:var(--bubble-them);color:var(--mute)}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pill.live i{animation:none}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);text-align:left}
+.stat b{display:block;font-size:24px;line-height:1.1}.stat span{color:var(--mute);font-size:13px}
+.stat.hot{border-color:var(--warn)}.stat.hot b{color:var(--warn)}
+.health{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.chip{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--bubble-them);color:var(--mute)}
+.chip.good{background:var(--ok-bg);color:var(--ok)}.chip.bad{background:var(--bad-bg);color:var(--bad)}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px}
+nav.tabs button{white-space:nowrap;border-radius:999px}
+nav.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.tabs .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--warn-bg);color:var(--warn);font-size:12px;font-weight:700;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0;box-shadow:var(--shadow)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;letter-spacing:.04em}
+.b-ind{background:var(--ok-bg);color:var(--ok)}.b-grp{background:var(--warn-bg);color:var(--warn)}.b-chn{background:var(--bubble-them);color:var(--mute)}
+.st{font-size:12px;padding:2px 9px;border-radius:999px}
+.st-sent{background:var(--ok-bg);color:var(--ok)}.st-awaiting_approval,.st-drafted{background:var(--info-bg);color:var(--info)}
+.st-skipped,.st-rejected{background:var(--bubble-them);color:var(--mute)}.st-failed,.st-uncertain{background:var(--bad-bg);color:var(--bad)}
+.mute{color:var(--mute);font-size:13px}
+.msgs{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.bub{max-width:85%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;word-break:break-word}
+.bub small{display:block;color:var(--mute);font-size:11.5px;margin-bottom:2px}
+.them{background:var(--bubble-them);border-bottom-left-radius:4px;align-self:flex-start}
+.bot{background:var(--bubble-bot);border-bottom-right-radius:4px;align-self:flex-end}
+details summary{cursor:pointer;color:var(--mute);font-size:13px;padding:4px 0}
+.empty{text-align:center;color:var(--mute);padding:42px 10px;border:2px dashed var(--line);border-radius:16px;margin:12px 0}
+.empty big{display:block;font-size:34px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.kbhead{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.meter{flex:1;min-width:200px;height:12px;border-radius:99px;background:var(--bubble-them);overflow:hidden}.meter div{height:100%;background:var(--brand);transition:width .4s}
+.field{margin:14px 0}.field label{font-weight:600;display:block}.field .hint{color:var(--mute);font-size:13px;margin-bottom:4px}
+.faq{display:grid;gap:8px}
+h3{margin:22px 0 4px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:50;align-items:center}
+.toast{background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:90vw}
+.toast.err{background:var(--bad);color:#fff}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:20px;max-width:440px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,12,20,.55)}
+dialog h4{margin:0 0 8px;font-size:17px}dialog p{margin:0 0 16px;color:var(--mute)}
+.sandbox{display:flex;gap:8px}
+.banner{border-radius:14px;padding:12px 16px;margin:0 0 12px;background:var(--warn-bg);color:var(--warn);display:none}
+@media(max-width:560px){.wrap{padding:10px}.bub{max-width:94%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top">
+  <div class="logo" aria-hidden="true">🤖</div>
+  <div><div class="title" id="ttl">Happy Bot</div><div class="sub" id="sub">AI assistant that replies for the owner</div></div>
+  <div class="grow"></div>
+  <span id="pill" class="pill off" role="status"><i></i><span>STOPPED</span></span>
+  <button id="toggle" class="btn-primary">Start service</button>
+ </header>
+
+ <div id="banner" class="banner" role="alert"></div>
+ <div class="stats" id="stats"></div>
+ <div class="health" id="health"></div>
+ <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+ <main id="main" aria-live="polite"></main>
+</div>
+<div id="toast" aria-live="polite"></div>
+<dialog id="dlg"><h4 id="dlgT"></h4><p id="dlgP"></p><textarea id="dlgIn" rows="3" hidden aria-label="Details" style="margin-bottom:12px"></textarea><div class="actions" style="justify-content:flex-end;margin:0"><button id="dlgNo">Cancel</button><button id="dlgYes" class="btn-primary">OK</button></div></dialog>
+
+<script>
+const TOKEN='__TOKEN__';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.textContent=m;$('toast').appendChild(t);setTimeout(()=>t.remove(),err?6000:2800);}
+async function api(p,b){
+  let r;
+  try{r=await fetch(p,{method:b?'POST':'GET',headers:{'X-Agent-Token':TOKEN,'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});}
+  catch(e){const bn=$('banner');bn.style.display='block';bn.textContent='Cannot reach the Happy Bot agent ('+e.message+'). Start it with scripts\\happybot-start.ps1 and refresh.';throw e;}
+  $('banner').style.display='none';
+  if(!r.ok){let msg=String(r.status);try{const j=await r.json();msg=j.error||j.result||msg;}catch(e){}throw new Error(msg);}  // the agent answered: show its reason
+  return await r.json();
+}
+function ask(title,text,yes,input){return new Promise(res=>{$('dlgT').textContent=title;$('dlgP').textContent=text;$('dlgYes').textContent=yes||'OK';const d=$('dlg'),inp=$('dlgIn');inp.hidden=!input;inp.value='';
+  const done=v=>{d.close();res(v);};$('dlgYes').onclick=()=>done(input?inp.value:true);$('dlgNo').onclick=()=>done(false);d.oncancel=()=>res(false);d.showModal();if(input)inp.focus();});}
+
+const WHY={own_chat:'your own chat',blocked_contact:'contact blocked',manual_takeover:'manual takeover',unsupported_chat:'channel / broadcast',media_or_empty:'image or empty message',handoff_waiting:'waiting for your reply',owner_replied_recently:'you replied recently',rate_limited:'hourly limit reached',group_not_mentioned:'group message (groups are never answered)',group_mention_all:'group message (groups are never answered)',group_chat:'group message (groups are never answered)',sensitive_in_group:'group message (groups are never answered)',ai_unavailable:'AI model unavailable',model_no_reply:'model declined',consent_question:'asked permission to chat',reply:'AI reply',asked_for_owner:'asked for you',asked_about_owner:'asked where you are',declined_bot:'said no to the bot',sensitive:'sensitive, handed to you',needs_owner:'needs your answer',acknowledgement:'just an acknowledgement',resumed_after_owner_reply:'resumed after your reply'};
+const why=r=>WHY[r]||r||'';
+const TABS=[['live','Activity'],['awaiting_approval','Approve'],['reminders','Reminders'],['handoff','Handed off'],['consent','Consent'],['teach','Teach'],['skipped','Skipped'],['knowledge','Knowledge']];
+let tab='live',items=[],convos=[],status={},busy=false;
+
+function render_header(){
+  const on=status.service==='on';
+  $('ttl').textContent=status.bot||'Happy Bot';$('sub').textContent='AI assistant that replies for '+(status.owner||'the owner');
+  const shadow=status.mode==='shadow';  // Happy AI 2.0: nothing can be sent, so there is no Start button
+  $('pill').className='pill '+(on?'live':'off');$('pill').lastChild.textContent=shadow?'SHADOW MODE · SENDING OFF':on?'LIVE':'STOPPED';
+  const t=$('toggle');t.hidden=shadow;t.textContent=on?'Stop service':'Start service';t.className=on?'btn-danger':'btn-primary';
+  const c=status.counts||{};
+  $('stats').innerHTML=[
+    ['Replies sent',c.sent||0,''],['Waiting for you',(status.reminders_open||0),(status.reminders_open?'hot':'')],
+    ['Chats handed off',status.handoffs||0,''],['To approve',c.awaiting_approval||0,(c.awaiting_approval?'hot':'')],['To teach',status.gaps||0,'']
+  ].map(s=>'<div class="stat '+s[2]+'"><b>'+s[1]+'</b><span>'+s[0]+'</span></div>').join('');
+  $('health').innerHTML='<span class="chip '+(status.bridge==='up'?'good':'bad')+'">WhatsApp bridge: '+esc(status.bridge||'?')+'</span>'
+   +'<span class="chip '+(status.model?'good':'bad')+'">Model: '+esc(status.model||'none')+'</span>'
+   +'<label class="chip" style="cursor:pointer"><input type="checkbox" id="rev" '+(status.review==='1'?'checked':'')+'> Review replies before sending</label>';
+  $('rev').onchange=function(){act('/api/review',{on:this.checked},this.checked?'Review mode on: replies wait for your approval':'Review mode off');};
+  const n={awaiting_approval:c.awaiting_approval,reminders:status.reminders_open,handoff:status.handoffs,teach:status.gaps};
+  $('tabs').innerHTML=TABS.map(t=>'<button data-t="'+t[0]+'" class="'+(t[0]===tab?'on':'')+'">'+t[1]+(n[t[0]]?'<span class="n">'+n[t[0]]+'</span>':'')+'</button>').join('');
+  $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;load(true);});
+}
+$('toggle').onclick=async()=>{
+  if(status.service==='on'){await act('/api/service',{on:false},'Service stopped. The bot will not reply.');return;}
+  if(status.bridge!=='up'){toast('WhatsApp bridge is down. Start it first.',true);return;}
+  if(await ask('Start the service?','Happy Bot will reply by itself to new messages from individuals, and in groups only when you are @mentioned. Every message says it is AI-generated.','Start now'))await act('/api/service',{on:true},'Happy Bot is LIVE');
+};
+async function act(p,b,msg){try{await api(p,b);if(msg)toast(msg);}catch(e){toast('Action failed ('+e.message+')',true);}load(true);}
+
+async function load(force){
+  if(busy)return;busy=true;
+  try{
+    status=await api('/api/status');render_header();
+    const m=$('main');
+    const typing=document.activeElement&&/TEXTAREA|INPUT/.test(document.activeElement.tagName)&&document.activeElement.id!=='rev';
+    if(!force&&(tab==='knowledge'||tab==='teach'||tab==='consent'||typing||$('dlg').open))return;  // never wipe what the owner is typing
+    if(tab==='consent'){renderConsent(m,await api('/api/consent'));return;}
+    if(tab==='knowledge'){await renderKb(m);return;}
+    if(tab==='teach'){renderTeach(m,(await api('/api/gaps')).gaps);return;}
+    if(tab==='reminders'){const r=(await api('/api/reminders')).reminders;m.innerHTML=r.map(remCard).join('')||empty('✅','No reminders','When someone needs you, it shows up here and in your WhatsApp.');return;}
+    if(tab==='handoff'){convos=(await api('/api/convos?state=handoff')).convos;m.innerHTML=convos.map(hoCard).join('')||empty('💬','No chats waiting for you','The bot is handling everything it can.');m.querySelectorAll('[data-res]').forEach(b=>b.onclick=()=>act('/api/resume',{chat_jid:convos[b.dataset.res].chat_jid},'Bot resumed in that chat'));return;}
+    items=(await api('/api/items?status='+(tab==='live'?'all':tab))).items;
+    m.innerHTML=items.map(card).join('')||empty('📭','Nothing here yet',tab==='live'?'New messages will appear here as they arrive.':'');
+    wireCards();
+  }catch(e){}finally{busy=false;}
+}
+const empty=(i,t,s)=>'<div class="empty"><big>'+i+'</big><b>'+t+'</b><div>'+s+'</div></div>';
+function remCard(r){return '<div class="card"><div class="row"><b>'+esc(r.name)+'</b><span class="mute">'+esc(r.number||'')+'</span><span class="grow"></span><span class="mute">'+esc(r.when)+'</span></div><div class="mute">'+esc(why(r.reason))+(r.sent?' · also sent to your WhatsApp':'')+'</div><div class="msgs"><div class="bub them">'+esc(r.snippet)+'</div></div><button data-done="'+r.id+'">Mark done</button></div>';}
+function hoCard(h,i){return '<div class="card"><div class="row"><b>'+esc(h.name)+'</b><span class="mute">'+esc(h.number||'')+'</span><span class="grow"></span><span class="mute">'+esc(why(h.reason))+'</span></div><p class="mute">The bot stays silent in this chat until you reply in WhatsApp (detected automatically).</p><button data-res="'+i+'">Resume bot now</button></div>';}
+function card(i,ix){
+  const kind=i.is_channel?'<span class="badge b-chn">CHANNEL</span>':i.is_group?'<span class="badge b-grp">GROUP</span>':'<span class="badge b-ind">PERSON</span>';
+  const who=i.is_group&&i.incoming_sender?' <span class="mute">· '+esc(i.incoming_sender)+'</span>':'';
+  const recent=(i.recent||[]).map(m=>'<div class="bub '+(m.me?'bot':'them')+'"><small>'+(m.me?'You / bot':'Them')+'</small>'+esc(m.text)+'</div>').join('');
+  let body='';
+  if(i.status==='awaiting_approval'&&status.mode==='shadow'){
+    body='<div class="msgs"><div class="bub bot"><small>Proposal · not sent (Shadow Mode)</small>'+esc(i.draft)+'</div></div>';
+  }else if(i.status==='awaiting_approval'){
+    body='<div class="mute">Reply to send (you can edit it):</div><textarea id="t'+ix+'" rows="4">'+esc(i.draft)+'</textarea><div class="actions"><button class="btn-primary" data-ap="'+ix+'">Send this reply</button><button data-rj="'+ix+'">Reject</button><button data-mn="'+ix+'">Take over this chat</button></div>';
+  }else if(i.draft){body='<div class="msgs"><div class="bub bot"><small>Bot · '+esc(i.status)+'</small>'+esc(i.draft)+'</div></div>';}
+  return '<article class="card"><div class="row">'+kind+'<b>'+esc(i.name)+'</b>'+(i.name!==i.number?'<span class="mute">'+esc(i.number)+'</span>':'')+who+'<span class="grow"></span><span class="mute">'+esc(i.msg_time||'')+'</span><span class="st st-'+esc(i.status)+'">'+esc(i.status.replace('_',' '))+'</span></div>'
+   +(i.reason?'<div class="mute">'+esc(why(i.reason))+'</div>':'')
+   +'<div class="msgs"><div class="bub them">'+esc(i.incoming||'(message not found)')+'</div></div>'+body
+   +(recent?'<details><summary>Recent conversation</summary><div class="msgs">'+recent+'</div></details>':'')+'</article>';
+}
+function wireCards(){
+  document.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>act('/api/dismiss',{id:+b.dataset.done},'Marked done'));
+  document.querySelectorAll('[data-ap]').forEach(b=>b.onclick=async()=>{const i=items[+b.dataset.ap];if(await ask('Send this message?','This sends a real WhatsApp message to '+i.name+'.','Send'))act('/api/approve',{id:i.id,text:$('t'+b.dataset.ap).value},'Sent');});
+  document.querySelectorAll('[data-rj]').forEach(b=>b.onclick=()=>act('/api/reject',{id:items[+b.dataset.rj].id},'Rejected'));
+  document.querySelectorAll('[data-mn]').forEach(b=>b.onclick=()=>act('/api/contact',{chat_jid:items[+b.dataset.mn].chat_jid,policy:'manual'},'Bot will never reply in this chat'));
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-done]');if(b&&tab==='reminders')act('/api/dismiss',{id:+b.dataset.done},'Marked done');});
+
+let consents=[];
+const CST={granted:['Consent given','b-ind'],revoked:['Said STOP (revoked)','b-chn'],none:['No consent yet','b-grp'],
+  legacy_unverified:['Needs fresh consent (old Happy Bot chat)','b-grp'],outdated:['Needs fresh consent (terms changed)','b-grp']};
+function renderConsent(m,d){consents=d.contacts||[];
+  m.innerHTML='<div class="card"><b>What contacts agree to</b> <span class="mute">(version '+esc(d.version)+')</span><p>'+esc(d.text)+'</p>'
+   +'<div class="mute">'+esc(d.how_to_opt_in)+' Sending STOP or NO ends it at once. Record consent yourself only when the person clearly agreed.</div></div>'
+   +'<input type="text" id="cq" placeholder="Search name or number" aria-label="Search contacts" style="margin:6px 0"><div id="clist"></div>';
+  const draw=()=>{const q=($('cq').value||'').toLowerCase();
+    const rows=consents.map((c,i)=>[c,i]).filter(([c])=>!q||(c.name||'').toLowerCase().includes(q)||(c.phone||'').includes(q)).slice(0,100);
+    $('clist').innerHTML=rows.map(([c,i])=>{const s=CST[c.status]||[c.status,'b-chn'];
+      return '<div class="card"><div class="row"><b>'+esc(c.name)+'</b><span class="mute">'+esc(c.phone||'')+'</span><span class="grow"></span><span class="badge '+s[1]+'">'+esc(s[0])+'</span></div>'
+       +(c.source?'<div class="mute">'+esc(String(c.source).replace(/_/g,' '))+(c.valid&&c.granted_at?' · since '+esc(new Date(c.granted_at*1000).toLocaleString()):'')+'</div>':'')
+       +'<div class="actions">'+(c.valid?'<button data-crv="'+i+'">Revoke consent</button>':'<button data-cgr="'+i+'">Record consent…</button>')+'</div></div>';}).join('')
+     ||empty('👤','No contacts yet','People who message you appear here.');
+    $('clist').querySelectorAll('[data-cgr]').forEach(b=>b.onclick=async()=>{const c=consents[+b.dataset.cgr];
+      const note=await ask('Record consent for '+c.name,'Only if this person clearly agreed that an AI assistant may read their messages and prepare replies. Describe how they agreed (for example: "agreed on a phone call on 20 Nov").','Record consent',true);
+      if(note===false)return;act('/api/consent/grant',{chat_jid:c.chat_jid,note:note},'Consent recorded for '+c.name);});
+    $('clist').querySelectorAll('[data-crv]').forEach(b=>b.onclick=async()=>{const c=consents[+b.dataset.crv];
+      if(await ask('Revoke consent for '+c.name+'?','Happy AI will stop working on this chat until the person opts in again.','Revoke'))act('/api/consent/revoke',{chat_jid:c.chat_jid,note:'revoked by the owner from the dashboard'},'Consent revoked');});
+  };
+  $('cq').oninput=draw;draw();
+}
+
+let gaps=[];
+function renderTeach(m,g){gaps=g;
+  m.innerHTML='<p class="mute">Questions the bot could not answer. Type the right answer once and it will answer the same question by itself next time. This is the fastest way to make the bot accurate.</p>'
+   +(g.map((x,i)=>'<div class="card"><div class="row"><b>'+esc(x.name)+'</b><span class="grow"></span><span class="mute">'+esc(x.msg_time)+'</span></div><div class="msgs"><div class="bub them">'+esc(x.question)+'</div></div><textarea id="ta'+i+'" rows="2" placeholder="What should the bot answer?"></textarea><div class="actions"><button class="btn-primary" data-teach="'+i+'">Save answer</button><button data-skipteach="'+i+'">Ignore</button></div></div>').join('')||empty('🎓','Nothing to teach right now','When the bot cannot answer a question, it appears here.'));
+  m.querySelectorAll('[data-teach]').forEach(b=>b.onclick=()=>{const i=+b.dataset.teach,a=$('ta'+i).value.trim();if(!a){toast('Type an answer first',true);return;}act('/api/teach',{id:gaps[i].id,question:gaps[i].question,answer:a},'Learned. The bot will use this answer.');});
+  m.querySelectorAll('[data-skipteach]').forEach(b=>b.onclick=()=>act('/api/teach',{id:gaps[+b.dataset.skipteach].id,question:'',answer:''},'Ignored'));
+}
+
+const KBF=[['about','About him','Who he is and what he does. Used when someone asks "who is Himanshu?".'],
+['status','Current status (one sentence)','Shown when someone asks where he is, e.g. "He is in meetings until 6 pm."'],
+['hours','Availability / hours','e.g. "Replies in the evening, 7-9 pm."'],
+['services','Services / what he offers','What people can ask him for.'],
+['contact','How to reach him (okay to share)','e.g. an email address or "WhatsApp only".'],
+['do_not_share','Never share','Things the bot must refuse to tell.'],
+['handoff_topics','Always hand off to me (comma separated)','If a message contains any of these words the bot stops and reminds you.'],
+['capabilities','What the bot says it can do (optional)','Leave empty to use the default list.'],
+['tone_notes','Style notes','e.g. "Polite and simple. Do not copy slang."']];
+async function renderKb(m){
+  const k=await api('/api/kb');
+  let h='<div class="card"><div class="kbhead"><div><b>Knowledge strength</b><div class="mute">'+(k.score>=80?'Well taught.':'Fill the missing items to make answers more accurate.')+'</div></div><div class="meter" role="progressbar" aria-valuenow="'+k.score+'" aria-valuemin="0" aria-valuemax="100"><div style="width:'+k.score+'%"></div></div><b>'+k.score+'%</b></div>'
+   +(k.missing.length?'<div class="health" style="margin:10px 0 0">'+k.missing.map(x=>'<span class="chip bad">Missing: '+esc(x)+'</span>').join('')+'</div>':'')+'</div>';
+  h+='<h3>Test the bot</h3><div class="mute">Type a message as a contact would. Nothing is sent to WhatsApp.</div><div class="sandbox" style="margin-top:8px"><input type="text" id="tryin" placeholder="e.g. tu kon hai? / where is Himanshu?"><button class="btn-primary" id="trybtn">Try</button></div><div id="tryout" class="msgs"></div>';
+  h+='<h3>Facts</h3>';
+  KBF.forEach(f=>{h+='<div class="field"><label for="kb_'+f[0]+'">'+f[1]+'</label><div class="hint">'+esc(f[2])+'</div><textarea id="kb_'+f[0]+'" rows="2">'+esc(k[f[0]])+'</textarea></div>';});
+  h+='<h3>Notes (paste anything)</h3><div class="mute">Paste bios, price lists, project descriptions, policies. The bot searches these and uses only the relevant parts of each answer, so you can add a lot.</div><textarea id="kb_notes" rows="8" style="margin-top:6px">'+esc(k.notes)+'</textarea>';
+  h+='<h3>Approved answers (FAQ)</h3><div class="mute">When a message closely matches a question, the bot sends your answer word for word.</div><div class="faq" id="faqs" style="margin-top:8px"></div><div class="actions"><button id="addfaq">+ Add FAQ</button><button class="btn-primary" id="savekb">Save knowledge</button></div>';
+  m.innerHTML=h;(k.faqs||[]).forEach(f=>addFaq(f.q,f.a));
+  $('addfaq').onclick=()=>addFaq('','');$('savekb').onclick=saveKb;$('trybtn').onclick=tryBot;$('tryin').onkeydown=e=>{if(e.key==='Enter')tryBot();};
+}
+function addFaq(q,a){const d=document.createElement('div');d.className='card';d.style.margin='0';d.innerHTML='<input type="text" class="fq" placeholder="Question people ask (keywords)" value="'+esc(q)+'" aria-label="FAQ question"><textarea class="fa" rows="2" placeholder="Your answer" style="margin-top:6px" aria-label="FAQ answer">'+esc(a)+'</textarea><div class="actions"><button class="rm">Remove</button></div>';d.querySelector('.rm').onclick=()=>d.remove();$('faqs').appendChild(d);}
+async function saveKb(){const b={faqs:[],notes:$('kb_notes').value};KBF.forEach(f=>b[f[0]]=$('kb_'+f[0]).value);
+  document.querySelectorAll('#faqs .card').forEach(c=>b.faqs.push({q:c.querySelector('.fq').value,a:c.querySelector('.fa').value}));
+  try{await api('/api/kb',b);toast('Knowledge saved');load(true);}catch(e){toast('Save failed',true);}}
+async function tryBot(){const t=$('tryin').value;if(!t.trim())return;const o=$('tryout');
+  o.innerHTML='<div class="bub them">'+esc(t)+'</div><div class="bub bot"><small>thinking…</small>…</div>';
+  try{const r=await api('/api/preview',{text:t});
+    o.innerHTML='<div class="bub them">'+esc(t)+'</div><div class="bub bot"><small>'+esc(r.kind)+(r.via?' · via '+esc(r.via):'')+'</small>'+esc(r.text||'(no reply)')+'</div>';
+  }catch(e){o.innerHTML='';toast('Test failed',true);}}
+
+load();setInterval(()=>load(),5000);
+</script>
+</body>
+</html>

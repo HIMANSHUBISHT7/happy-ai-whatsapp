@@ -1,0 +1,19 @@
+# Copy to config.toml (git-ignored). No secrets belong here.
+# model = "qwen2.5:3b"        # set after installing Ollama and benchmarking; empty = generation disabled
+bridge_url = "http://127.0.0.1:8080"
+ollama_url = "http://127.0.0.1:11434"
+poll_seconds = 1.0
+context_messages = 12
+context_max_chars = 3000
+max_attempts = 3
+cooldown_seconds = 60         # skip auto-reply this long after you reply manually
+rate_limit_per_hour = 10      # per chat; over the limit falls back to drafts
+dashboard_port = 18765
+quiet_hours = []              # e.g. [23, 7] -> drafts only between 23:00 and 07:00
+
+# Optional FREE cloud model tried before the local one (better Hinglish, faster). Leave empty to stay 100% local.
+# Phone numbers and emails are masked before sending, but message text does leave this PC, so check the provider's terms.
+# Example (Groq, free key from console.groq.com):
+# cloud_base_url = "https://api.groq.com/openai/v1"
+# cloud_model = "llama-3.3-70b-versatile"
+# cloud_api_key = "gsk_..."

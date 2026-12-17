@@ -1,3 +1,17 @@
 *.db
 claude_desktop_config.json
 whatsapp.log
+# WhatsApp agent local state
+agent_state.db*
+agent_token.txt
+whatsapp-mcp-server/config.toml
+whatsapp-mcp-server/**/__pycache__/
+*.log
+
+logs/
+whatsapp-bridge/*.exe
+# Happy AI 2.0: bridge send secret, SQLite WAL side files, interrupted restores
+bridge_secret.txt
+*.db-wal
+*.db-shm
+*.restore.tmp
