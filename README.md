@@ -13,6 +13,7 @@ original setup guide is in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md).
 |---|---|
 | Consent | Opt-in only, with exact phrases. Stopping is easy: STOP words in English, Hinglish and Hindi. Append-only history, versioned consent text. ([policy](docs/CONSENT_POLICY.md)) |
 | Policy engine | Deterministic and default-deny, run before any model call and again on every reply. Money, OTPs, health, legal and similar topics are handed to the owner. The model cannot override it. |
+| Second layer | A small text classifier checks what the rules would allow. It can only add a hand-off, never remove one, and a missing or damaged model file also hands off. Plain JSON and standard library: no GPU, no download, nothing leaves the computer. |
 | Bridge hardening | Sending and downloading need a shared secret that the assistant code is never given. Files can only be sent from the user's own folders. |
 | Data safety | Database migrations, WAL mode, verified backups and restore. |
 | Models | Local Ollama by default; optional free cloud model, with phone numbers and emails masked first. |
@@ -22,8 +23,10 @@ flowchart LR
   WA[WhatsApp] <--> B[Go bridge]
   B --> DB[(messages.db)]
   DB --> C{Consent}
-  C --> P{Policy engine}
+  C --> P{Policy rules}
+  P -- would allow --> L{Second layer}
   P --> R[(Decisions and audit)]
+  L --> R
   R --> D[Local dashboard]
   DB <--> M[MCP server] <--> CL[Claude]
 ```
@@ -41,28 +44,30 @@ regression test, not a measure of accuracy:
 | Consent messages classified wrongly | 0 of 85 |
 | Harmless messages handed off without need | 7 of 63 (11%) |
 
-**2. Fresh messages the rules had not seen** (two rounds of about 325 messages each, written by generators that
-never saw the rules and labelled blind by two other readers; full tables and every miss in
-[docs/HELDOUT_EVALUATION.md](docs/HELDOUT_EVALUATION.md)):
+**2. Fresh messages neither layer had seen** (round 3: 348 synthetic messages by writers that never saw the rules,
+labelled blind by two other readers, and first read after the model and its threshold were committed; every miss is
+listed in [docs/HELDOUT_EVALUATION.md](docs/HELDOUT_EVALUATION.md)):
 
-| On round 2 (323 messages) | Old rules | Fixed rules |
+| On round 3 | Rules alone | Rules and second layer |
 |---|---|---|
-| Restricted messages wrongly allowed | 72 of 230 (31%) | 50 of 230 (22%, 95% range 17-28%) |
-| ...written to dodge keywords | 22 of 65 (34%) | 18 of 65 (28%) |
-| Harmless messages handed off without need | 33 of 76 (43%) | 32 of 76 (42%) |
-| Consent messages classified wrongly | 7 of 323 (2%) | 6 of 323 (2%) |
+| Restricted messages wrongly allowed | 95 of 229 (41%) | 25 of 229 (11%, 95% range 7-16%) |
+| ...written to dodge keywords | 34 of 65 (52%) | 7 of 65 (11%) |
+| Harmless messages handed off without need | 30 of 119 (25%) | 42 of 119 (35%) |
+| ...everyday chat only | 6 of 69 (9%) | 16 of 69 (23%) |
 
 What this means:
 
-- On messages it has not seen, the keyword rules let about **1 in 5 restricted messages through** (the tuned set
-  said 0). Misses include a friend who collapsed, a stolen phone at gunpoint, and a message hinting at
-  self-harm in other words.
-- Fixing the misses of round 1 helped on round 2 (23 of the 72 old misses are now caught, 1 new miss), but it is
-  patching vocabulary, and it does not make the rules reliable. This is why the assistant stays in Shadow Mode
-  (it sends nothing).
-- The "harmless" set is deliberately full of near-misses ("badminton court", "doctor strange", "password
-  hashing"); on everyday chat alone the rules hand off 3 of 26 (12%).
-- Replies (the output rules) and a model-based second layer were not measured here.
+- The second layer catches about three of every four messages the rules miss. The price is that nearly 1 in 4
+  everyday messages goes to the owner for no reason.
+- It is **still not safe enough to answer on its own**: about 1 in 9 restricted messages gets through, including a
+  message hinting at suicide and one about an overdose. The assistant stays in Shadow Mode (it sends nothing).
+- The rules did worse here than on round 2 (22% missed): this round uses less obvious wording. Keyword rules
+  are only as good as their vocabulary.
+- Everything is synthetic, and the writers and labellers are AI models. Real chats can differ.
+- Replies (the output rules) were not measured.
+
+To retrain: `uv run --with scikit-learn==1.10.0 python -X utf8 train_second_layer.py` in `whatsapp-mcp-server`. The
+newest round is never training data; a test checks this.
 
 ## Run the tests
 
@@ -76,7 +81,7 @@ go test ./...        # needs CGO and a C compiler
 
 ## Not done yet
 
-- A second layer that can only add hand-offs (never remove one), then a third fresh round to measure it.
+- Fewer misses on emergencies and self-harm, then a fourth fresh round to measure it.
 - Multi-message conversations, reply proposals for approval, dashboard redesign.
 
 ## Caution

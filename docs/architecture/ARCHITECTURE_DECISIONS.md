@@ -26,6 +26,8 @@ Table `consents` with state, scope, evidence reference (the inbound message ID a
 ## ADR-007 Policy engine is deterministic and runs twice
 Before the model (input policy) and after the model (output policy). Returns a typed `PolicyDecision(allow|deny|handoff, reasons[], rule_ids[])`. The model never sees or changes this. Sensitive topics come from a versioned, configurable rule list (patterns in English and Hinglish) plus owner additions.
 
+*Added 2026-12-23:* a small classifier (`happyai/second_layer.py`) is asked only about messages the rules would allow, and can only turn that into a hand-off. It is deterministic and runs without a model server; if it cannot load, the message is handed off.
+
 ## ADR-008 Structured, validated, untrusted model output
 Ollama JSON-schema `format`, Pydantic validation, one retry on invalid JSON, then handoff proposal. Confidence is recorded but never authorizes anything and is labeled uncalibrated.
 

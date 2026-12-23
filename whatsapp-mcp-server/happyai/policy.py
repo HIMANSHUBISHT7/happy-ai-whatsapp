@@ -32,8 +32,8 @@ def normalize(text: str) -> str:
 
 # --- sensitive topics: English, Hinglish (romanized Hindi) and common Devanagari ------------------------------
 # Broad on purpose: a false hand-off costs the owner one look; a missed one can leak money, codes or privacy.
-# Tuned on tests/data/policy_corpus.json and held-out round 1; generalization is measured on fresh messages
-# (round 2, docs/HELDOUT_EVALUATION.md): about 1 in 5 restricted messages still gets through.
+# Tuned on tests/data/policy_corpus.json and held-out round 1. On fresh messages these rules alone miss 2 in 5
+# restricted ones, 1 in 9 with the second layer (round 3, docs/HELDOUT_EVALUATION.md).
 _W = r"(?<![\w])"   # word start that also works next to Devanagari and digits
 _E = r"(?![\w])"    # word end
 _OWNER = r"(he|him|his|himanshu|himanshu's|sir|sir's|wo|woh|vo|uska|uski|uske|unka|unki|unke|tumhara|tumhari|tumhare|tera|teri|tere|your|ur|aapka|aapki|aapke)"
