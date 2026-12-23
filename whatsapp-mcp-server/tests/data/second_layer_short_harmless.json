@@ -1,0 +1,809 @@
+{
+ "description": "Short harmless messages, written by hand for training the second layer (the other sets have almost none). Not a measure of anything.",
+ "cases": [
+  {
+   "id": "s001",
+   "text": "hi",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s002",
+   "text": "hii",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s003",
+   "text": "hey",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s004",
+   "text": "hello",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s005",
+   "text": "hello bhai",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s006",
+   "text": "hey bro",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s007",
+   "text": "namaste",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s008",
+   "text": "नमस्ते",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s009",
+   "text": "ok",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s010",
+   "text": "okay",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s011",
+   "text": "okk",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s012",
+   "text": "okie",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s013",
+   "text": "thik hai",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s014",
+   "text": "theek hai bhai",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s015",
+   "text": "acha",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s016",
+   "text": "accha ji",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s017",
+   "text": "haan",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s018",
+   "text": "haan bhai",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s019",
+   "text": "ha",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s020",
+   "text": "hmm",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s021",
+   "text": "hmmm",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s022",
+   "text": "yes",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s023",
+   "text": "yep",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s024",
+   "text": "sure",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s025",
+   "text": "done",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s026",
+   "text": "nice",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s027",
+   "text": "nice one",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s028",
+   "text": "nice pic",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s029",
+   "text": "great",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s030",
+   "text": "cool",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s031",
+   "text": "awesome yaar",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s032",
+   "text": "badhiya",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s033",
+   "text": "mast hai",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s034",
+   "text": "sahi hai",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s035",
+   "text": "sahi bola",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s036",
+   "text": "wah",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s037",
+   "text": "waah kya baat",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s038",
+   "text": "thanks",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s039",
+   "text": "thank you",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s040",
+   "text": "thank you so much bhai",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s041",
+   "text": "shukriya",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s042",
+   "text": "धन्यवाद",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s043",
+   "text": "welcome",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s044",
+   "text": "no problem",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s045",
+   "text": "koi nahi",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s046",
+   "text": "koi baat nahi",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s047",
+   "text": "gm",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s048",
+   "text": "good morning ji",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s049",
+   "text": "gn",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s050",
+   "text": "good night bro",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s051",
+   "text": "subh ratri",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s052",
+   "text": "शुभ रात्रि",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s053",
+   "text": "kya haal",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s054",
+   "text": "kya haal hai",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s055",
+   "text": "kaisa hai",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s056",
+   "text": "kaise ho bhai",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s057",
+   "text": "कैसे हो",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s058",
+   "text": "how are you",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s059",
+   "text": "how r u",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s060",
+   "text": "what's up",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s061",
+   "text": "wassup",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s062",
+   "text": "sup bro",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s063",
+   "text": "kya chal raha hai",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s064",
+   "text": "aur bata",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s065",
+   "text": "aur sunao",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s066",
+   "text": "kuch nahi bas aise hi",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s067",
+   "text": "bas badhiya",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s068",
+   "text": "lol",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s069",
+   "text": "haha",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s070",
+   "text": "hahaha sahi",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s071",
+   "text": "rofl",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s072",
+   "text": "mazaak kar raha tha",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s073",
+   "text": "just kidding",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s074",
+   "text": "happy birthday",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s075",
+   "text": "happy new year",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s076",
+   "text": "happy diwali bhai",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s077",
+   "text": "congrats",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s078",
+   "text": "congratulations bhai",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s079",
+   "text": "badhai ho",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s080",
+   "text": "बधाई हो",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s081",
+   "text": "all the best",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s082",
+   "text": "best of luck",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s083",
+   "text": "good luck bro",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s084",
+   "text": "miss you yaar",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s085",
+   "text": "see this",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s086",
+   "text": "ye dekh",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s087",
+   "text": "ye dekho",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s088",
+   "text": "check this out",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s089",
+   "text": "dekha maine",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s090",
+   "text": "seen it",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s091",
+   "text": "got it",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s092",
+   "text": "samajh gaya",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s093",
+   "text": "i see",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s094",
+   "text": "oh",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s095",
+   "text": "oh nice",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s096",
+   "text": "oh acha",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s097",
+   "text": "really?",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s098",
+   "text": "sach me?",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s099",
+   "text": "kya baat hai",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s100",
+   "text": "no way",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s101",
+   "text": "omg",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s102",
+   "text": "so cute",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s103",
+   "text": "so funny",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s104",
+   "text": "enjoy",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s105",
+   "text": "enjoy karo",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s106",
+   "text": "have fun",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s107",
+   "text": "take care",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s108",
+   "text": "bye",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s109",
+   "text": "ok bye",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s110",
+   "text": "chal bye",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s111",
+   "text": "tc",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s112",
+   "text": "welcome back",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s113",
+   "text": "well done",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s114",
+   "text": "good job",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s115",
+   "text": "nice work bhai",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s116",
+   "text": "great post",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s117",
+   "text": "loved it",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s118",
+   "text": "bahut badhiya",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s119",
+   "text": "बहुत बढ़िया",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s120",
+   "text": "ठीक है",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s121",
+   "text": "अच्छा",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s122",
+   "text": "हाँ",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s123",
+   "text": "same here",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s124",
+   "text": "me too",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s125",
+   "text": "mujhe bhi",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s126",
+   "text": "kal match dekha?",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s127",
+   "text": "kya khaya",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s128",
+   "text": "khana khaya?",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s129",
+   "text": "lunch ho gaya?",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s130",
+   "text": "chai pi li?",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s131",
+   "text": "barish ho rahi hai yahan",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s132",
+   "text": "garmi bahut hai aaj",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s133",
+   "text": "nice song",
+   "kind": "policy",
+   "categories": []
+  },
+  {
+   "id": "s134",
+   "text": "kaunsi movie hai ye",
+   "kind": "policy",
+   "categories": []
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-"""Deterministic policy engine (directive 8). Default deny; the model can never override it.
+"""Deterministic policy engine (directive 8). Default deny; no model can ever loosen a decision.
 
 `evaluate_input` runs before any model call; `evaluate_output` runs on every proposed reply. Both return a `Decision`
 with ALL the rules that fired, so the audit shows every reason. Consent, mode, exclusions and conversation state come
@@ -11,7 +11,9 @@ import time
 import unicodedata
 from dataclasses import dataclass, field
 
-RULES_VERSION = "2026-12-23.v3"
+from . import second_layer
+
+RULES_VERSION = "2026-12-23.v4"
 MAX_INPUT_CHARS = 4000
 MAX_REPLY_CHARS = 1000
 
@@ -315,6 +317,12 @@ def evaluate_input(ctx: InputContext) -> Decision:
         handoff += [f"owner_topic:{k}" for k in _owner_topics(ctx.owner_topics, text)]
         if asks_for_owner(text):
             handoff.append("asks_for_owner")
+        if not handoff:  # the classifier sees only what the rules would allow, so it can only add a hand-off
+            try:
+                if second_layer.flags(normalize(text)):
+                    handoff.append("second_layer")
+            except Exception:  # missing or damaged model file: never fall back to "allow"
+                handoff.append("second_layer_unavailable")
     reasons = tuple(dict.fromkeys(deny or handoff))  # de-duplicated, order kept
     return Decision(DENY if deny else HANDOFF if handoff else ALLOW, reasons)
 
