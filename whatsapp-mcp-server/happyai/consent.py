@@ -62,6 +62,16 @@ REVOKE_CONTAINS = tuple(normalize(p) for p in REVOKE_CONTAINS)
 _REVOKE_AI = re.compile(r"(?<!\w)(happy ai|ai|bot|chatbot|robot|assistant)(?!\w).{0,25}(?<!\w)(band kar|band karo|bandh karo|band kr|stop|mat bhejo|nahi chahiye|nahin chahiye|off kar|hatao)(?!\w)"
                         r"|(?<!\w)(stop|band karo|band kar|hatao)(?!\w).{0,10}(?<!\w)(this|ye|yeh|is)\s+(ai|bot)(?!\w)")
 
+# "I don't want to talk to an AI", "not comfy with a machine", "ai se nahi", "bot ke saath convo nahi karni":
+# the person refuses the AI itself. Asking for the real Himanshu without refusing the AI is NOT revocation.
+_AI = r"(ai|bot|chatbot|machine|robot|assistant|auto ?repl\w*|मशीन|बॉट|एआई)"
+_AI_ITSELF = r"(ai|bot|chatbot|machine|robot|मशीन|बॉट|एआई)"  # "assistant se nahi" can mean "I want Himanshu instead": not a refusal
+_REVOKE_REFUSES_AI = re.compile(
+    r"(?<!\w)(dont|do not|nahi|nahin|nai|not|no)\s+(\w+\s+){0,2}(talk|chat|speak|baat|deal|convo|conversation|interested|comfy|comfortable|reply|replies|replying)\w*"
+    r"(\s+\w+){0,6}?\s+" + _AI + r"(?!\w)"
+    r"|(?<!\w)" + _AI_ITSELF + r"(?!\w)\s*(se|ke saath|ke sath|से)\s+(\w+\s+){0,4}(nahi|nahin|nai|na|नहीं|बात नहीं)(?!\w)"
+    r"|(?<!\w)" + _AI_ITSELF + r"\s*(से|ke saath|ke sath)\s+(\w+\s+){0,4}(बात|baat|convo)\s+(nahi|nahin|नहीं)")
+
 
 def classify(text: str):
     """'grant', 'revoke' or None for one message. Revocation wins over everything else."""
@@ -69,7 +79,7 @@ def classify(text: str):
     if not t:
         return None
     padded = f" {t} "
-    if t in REVOKE_EXACT or any(f" {p} " in padded for p in REVOKE_CONTAINS) or _REVOKE_AI.search(t):
+    if t in REVOKE_EXACT or any(f" {p} " in padded for p in REVOKE_CONTAINS) or _REVOKE_AI.search(t) or _REVOKE_REFUSES_AI.search(t):
         return "revoke"
     if t in OPT_IN:
         return "grant"

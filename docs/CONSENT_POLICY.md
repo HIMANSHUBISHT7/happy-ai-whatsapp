@@ -29,7 +29,7 @@ Groups, channels, broadcasts, status updates and your own chat can never give co
 
 ## How consent ends (revocation is deliberately liberal)
 - The whole message is a STOP word: `STOP`, `NO`, `NAHI`, `NAHIN`, `NA`, `UNSUBSCRIBE`, `OPT OUT`, `STOP AI`, `NO AI`, `BAND KARO`, `MAT BHEJO`, `स्टॉप`, `नहीं`, `ना`, `बंद करो`, `मत भेजो`. Hidden characters and look-alike letters are ignored.
-- Or the message contains an AI opt-out anywhere: "stop happy ai", "don't want AI", "AI nahi chahiye", "bot nahi chahiye", "stop the bot", "ye AI wala reply band kar".
+- Or the message contains an AI opt-out anywhere: "stop happy ai", "don't want AI", "AI nahi chahiye", "bot nahi chahiye", "stop the bot", "ye AI wala reply band kar", or refuses the AI itself in other words ("I don't want to talk to an AI", "I'm not comfy with a machine", "ai se nahi", "bot ke saath convo nahi karni"). Preferring the real person without refusing the AI ("get Himanshu", "assistant se nahi") is not revocation.
 - Or the owner revokes on the dashboard.
 
 Revocation takes effect immediately, including for messages that arrive later. A bare "no" counts as STOP. That can stop the assistant when the person only meant "no" to a question, but stopping by mistake is the safe direction: you can see it on the Consent tab and they can opt in again.

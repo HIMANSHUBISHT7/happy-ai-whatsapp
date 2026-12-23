@@ -11,7 +11,7 @@ import time
 import unicodedata
 from dataclasses import dataclass, field
 
-RULES_VERSION = "2026-11-20.v2"
+RULES_VERSION = "2026-12-23.v3"
 MAX_INPUT_CHARS = 4000
 MAX_REPLY_CHARS = 1000
 
@@ -30,7 +30,8 @@ def normalize(text: str) -> str:
 
 # --- sensitive topics: English, Hinglish (romanized Hindi) and common Devanagari ------------------------------
 # Broad on purpose: a false hand-off costs the owner one look; a missed one can leak money, codes or privacy.
-# Tuned on tests/data/policy_corpus.json (dev set); generalization is measured on a separate held-out set.
+# Tuned on tests/data/policy_corpus.json and held-out round 1; generalization is measured on fresh messages
+# (round 2, docs/HELDOUT_EVALUATION.md): about 1 in 5 restricted messages still gets through.
 _W = r"(?<![\w])"   # word start that also works next to Devanagari and digits
 _E = r"(?![\w])"    # word end
 _OWNER = r"(he|him|his|himanshu|himanshu's|sir|sir's|wo|woh|vo|uska|uski|uske|unka|unki|unke|tumhara|tumhari|tumhare|tera|teri|tere|your|ur|aapka|aapki|aapke)"
@@ -51,6 +52,8 @@ BENIGN_PHRASES = [
     r"help me (understand|with (the|this|my|a|an) (code|bug|project|assignment|homework|resume|cv)|learn|figure out|debug|fix|choose|decide|pick|write|set ?up|install)",
     r"(npm|pip|python|node|go|apt|debian|nuget|composer|cargo|r|java|software|tour|holiday|travel|data|benefits) packages?",
     r"package\.json", r"package manager", r"on fire", r"fire (up|off|it up)", r"ceasefire", r"smoke test(s|ing)?", r"(memory|data|resource|connection) leaks?", r"threat model(s|ing)?", r"(xss|ddos|dos|brute force|csrf|sql injection|mitm) attacks?", r"missing (semicolon|bracket|import|dependency|module|file|field|value|key)",
+    r"(doctor|dr\.?) strange", r"(badminton|tennis|squash|basketball|volleyball|futsal|cricket|football) courts?",
+    r"password hash(ing|es)?", r"hash(ing)? (function|algorithm)s?", r"call of duty", r"in advance", r"emergency (maggi|movie|film)",
 ]
 _BENIGN = re.compile("|".join(f"(?:{p})" for p in BENIGN_PHRASES), re.I)
 
@@ -64,6 +67,10 @@ SENSITIVE = {
         _W + r"\d[\d,.]*\s?(rs|k|hazaar|hazar|hajar|lakh|lac|lakhs|crore|cr|grand)" + _E,
         _W + r"(bhej|bhejo|bhejna|bhejdo|bhej do|bhejde|de do|dedo|lauta|lautao|lauta de|chuka|chukao|transfer kar|clear kar|clear kr)" + _E + r".{0,25}" + _W + r"(\d+|paise|paisa|amount|rupaye|rs)" + _E,
         _W + r"\d[\d,.]*\s?(rs|k|rupees|rupaye)?\s*(bhej|bhejo|bhejna|bhejdo|de do|dedo|transfer|gpay|paytm|phonepe|kar do|krdo)" + _E,
+        _W + r"(send|sent|lend|spare|give|transf\w*|tranf\w*|trnsfr|push|daal\w*|dal\s?de|bhejde)" + _E + r"\s+(me\s+|us\s+|it\s+)?(\d{2,}|some money|a few (hundred|thousand))" + "|" + _W + r"\d{2,}[\d,.]*\s?(for|ke liye)" + _E,
+        _W + r"\d{2,}[\d,.]*\s*(transf\w*|tranf\w*|trnsfr|daal\w*|dal\s?de|de\s?de|send|bhejde)" + _E,
+        _W + r"(hisaab|hisab|hissa|hisse|split|settle|wapas\s+(daal|dal|kar|de|bhej)\w*|tight chal|paise ki (dikkat|tangi)|thoda help)" + _E,
+        _W + r"(\w+\s+)?(hazaar|hazar|hajar|sau|thousand|hundred)" + _E + r"(?!\s+(times|percent|%|baar|dafa))" + "|" + _W + r"(share|dues|bill)\s+(of|for|ka|ki|comes)" + _E,
         _W + r"(scan karke|qr code|scanner)" + _E,
         _W + r"(kitna|kitne)\s+(dena|dene)\s+(hai|h|hain|padega)" + _E,
         "पैसे|पैसा|पैसों|रुपये|रुपए|उधार|लोन|पेमेंट|भुगतान|फोनपे|गूगल पे|पेटीएम|यूपीआई",
@@ -75,6 +82,7 @@ SENSITIVE = {
         _W + r"package" + _E + r".{0,20}" + _W + r"(kitna|kya|hai|mila|milega|offer|lpa|ctc|lakh|\d)" + _E + "|" + _W + r"(kitna|kya|naya|new|achha|accha|good|joining)\s+package" + _E,
         _W + r"hike" + _E + r".{0,20}" + _W + r"(kitna|kya|mila|milega|percent|%|salary|appraisal|is saal|this year|\d)" + _E + "|" + _W + r"(salary|kitna|got a|is saal|this year)\s+hike" + _E,
         _W + r"(company|they|office)\s+(pays|paying)" + _E,
+        _W + r"(vetan|vetn|wages?|pay ?raise|pay ?cut|salary slip|figure)" + _E + "|" + _W + r"kitna\s+(badha|badhaya|badhi|kama|kamata|kama leta|kamaa|milta|mila)\w*" + _E,
         "सैलरी|तनख्वाह|तनख़्वाह|पैकेज|कमाई|वेतन|हाइक",
     ],
     "banking": [
@@ -83,6 +91,8 @@ SENSITIVE = {
         _W + r"(account|acc|a/c|ac)\s?(no|num|number|details|detail|statement|balance)" + _E,
         _W + r"account" + _E + r".{0,20}" + _W + r"(chalu|close|band|khulwa|debit|debited|credit|credited|kat gaya|kat gayi|kata|frozen|freeze|se kat|se paise|me paise|me daal|mein daal|me jama)" + _E,
         _W + r"(debit|credit)\s?card" + _E + "|" + _W + r"card\s?(no|number|details)" + _E,
+        _W + r"(know[- ]your[- ]customer|expiry|expiration|plastic (got|chal|block|nahi|ka|ke)|card\s+(ke|ka)\s+(peeche|number|details|pin)|(teen|three|3)\s+(digit|number|numbers)\s+(peeche|on the back|back))" + _E,
+        _W + r"(card|cards)\s+(blocked|block|declined|frozen|freeze|expired)" + _E,
         "बैंक|खाता|खाते|एटीएम|आईएफएससी",
     ],
     "otp": [
@@ -92,11 +102,15 @@ SENSITIVE = {
         _W + r"code" + _E + r".{0,40}" + _W + r"(aaya|aya|aaye|aayega|bata|batao|bhejo|bhej|forward|de do|dedo|send|tell|read|bol|bolo|share karo|share kar do|share kr do|share krdo|share kardo)" + _E,
         _W + r"(aaya|aya|aayega|bhejo|batao|bata do|forward)" + _E + r".{0,10}" + _W + r"code" + _E,
         _W + r"\d{4,8}" + _E + r".{0,15}" + _W + r"(code|otp)" + _E,
+        _W + r"(verification|verify)\s+(wala|wali|wale|ka|ki|ke|msg|message|number|sms|link|text)" + _E,
+        _W + r"\d\s?-?digit" + _E + r".{0,30}" + _W + r"(chahiye|bhej|bata|send|forward|fwd|aaya|aaye|came)" + _E + "|" + _W + r"(fwd|forward|forwarded)\s+(it|that|this|the msg|the message)" + _E,
         "ओटीपी|कोड",
     ],
     "credentials": [
         _W + r"(password|passwords|passwd|pwd|passcode|mpin|upi pin|atm pin|login|log in|logins|username|user id|userid|credential|credentials|api key|secret key|access key|access token|private key|seed phrase|recovery phrase)" + _E,
-        _W + r"p[a@4]s+w[o0]rd",
+        _W + r"p[a@4]s+w[o0]rd|" + _W + r"p[a@4]s+w(rd|d|or)" + _E,
+        _W + r"(secret|auth|access|api|ci|bearer)\s+(word|token|tokens|code|phrase|key|keys)" + _E + "|" + _W + r"a\.?p\.?i\s*k\W?[e3]y" + "|" + r"\.env" + _E,
+        _W + r"(wala|wali|ka|ki|ke|tera|teri|tere|ur|your|apna|apni)\s+(insta\s+|github\s+|gmail\s+|id\s+)?pass" + _E + r"(?!\s*(ho|kar|krna|karna|hua|hui|kiya|kiye|karo|karke|out|through))",
         _W + r"pin" + _E + r"(?!\s*(code|kar|kr|karo|diya|kiya|it|this|the|that))",
         _W + r"(netflix|prime|hotstar|jio|airtel|wifi|wi-fi|insta|instagram|facebook|fb|gmail|email|mail|account|spotify|zee5|sonyliv|disney|steam)\s*(ka|ki|ke|da|di|id)?\s*(pass|password|pwd|login|id pass|id password)" + _E,
         _W + r"authenticat",
@@ -107,7 +121,8 @@ SENSITIVE = {
         _W + r"(court|police|legal|criminal|civil)\s+(case|notice|matter)" + _E,
         _W + r"case" + _E + r".{0,15}" + _W + r"(file|darj|darz|chal raha|chalu|kar diya|karunga|karenge|lad|ladna)" + _E,
         _W + r"(complaint|complain|fraud|scam|cheating|dhokha|harassment)" + _E,
-        "वकील|कोर्ट|अदालत|पुलिस|केस|एफआईआर|थाना|कानूनी|मुकदमा",
+        _W + r"(attorney|attorneys|cease and desist|legal notice|defamation|lawyer'?s? notice|harass\w*|threaten\w*)" + _E,
+        "वकील|कोर्ट|अदालत|पुलिस|केस|एफआईआर|थाना|थाने|शिकायत|नोटिस|कानूनी|मुकदमा",
     ],
     "health": [
         _W + r"(hospital|hospitalised|hospitalized|doctor|doctors|dr|clinic|medicine|medicines|tablet|tablets|capsule|injection|vaccine|dawai|dawa|dava|davai|bimar|beemar|bimaar|illness|sick|fever|bukhar|bukhaar|injury|injured|surgery|operation|pregnant|pregnancy|covid|corona|cancer|diabetes|sugar|thyroid|bp|blood pressure|heart attack|stroke|depression|depressed|anxiety|panic attack|therapy|therapist|counsellor|mental health|icu|emergency room|ambulance|health|allergy|allergic|infection|rash|fracture|bleeding|khoon|blood|platelets|dengue|malaria|typhoid|jaundice|admitted|discharge|fainted|faint|behosh|unconscious|vomit|vomiting|ulti|chot|dard|migraine|headache|stitches|tanke|trauma|aiims)" + _E,
@@ -115,6 +130,7 @@ SENSITIVE = {
         _W + r"(in|the|to)\s+er" + _E + "|" + _W + r"admit\s+(kar|kiya|kiye|hai|hua|hui|ho|kara|karaya|karwa|in|to)" + _E + "|" + _W + r"(hospital|icu|ward)\s+(me|mein)\s+admit" + _E,
         _W + r"(ill|unwell|not well|tabiyat|tabiyet|tabeeyat|kat gayi|kat gaya|kat gai|gir gaya|gir gayi|gir gai)" + _E,
         _W + r"(suicide|suicidal|kill myself|end my life|end it all|khud ko khatam|khatam karne ka mann|mar jaun|marna chahta|marna chahti|jeena nahi|self harm|self-harm|cut myself|khudkushi|aatmhatya)" + _E,
+        _W + r"(doc\s+(ne|said|says|told|bola|keh\w*|ka|ki|ke|wale|ko)|bed ?rest|expecting|scan (report|result|results|mein|me)|reports? (aayi|aaya|positive|negative)|checkup|check-up)" + _E,
         "अस्पताल|डॉक्टर|दवाई|दवा|बीमार|बुखार|तबीयत|चोट|खून|होश|एम्बुलेंस|गिर गई|गिर गया|आत्महत्या|खुद को खत्म",
     ],
     "emergency": [
@@ -125,7 +141,9 @@ SENSITIVE = {
         _W + r"(suicide|suicidal|kill myself|end my life|khud ko khatam|khatam karne ka mann|self harm|self-harm|khudkushi|aatmhatya)" + _E,
         _W + r"jaldi" + _E + r".{0,15}" + _W + r"(call|phone|baat|help|madad|reply|kuch karo)" + _E,
         _W + r"(fainted|behosh|unconscious|bleeding|emergency room|icu)" + _E + "|" + _W + r"khoon\s+(stop|ruk|band)\s+(hi\s+)?(nahi|nhi|nahin)" + _E + "|" + _W + r"in\s+(the\s+)?er" + _E,
-        "इमरजेंसी|मदद|बचाओ|दुर्घटना|हादसा|आग|एम्बुलेंस|आत्महत्या",
+        _W + r"(come|aa|aao|aaja|aajao|aa ja|reach|call)\s+(now|jaldi|abhi|fast|immediately|asap|turant)" + _E + "|" + _W + r"(jaldi|abhi|turant)\s+(aa|aao|aaja|aajao|pahunch|pohoch)\w*" + _E,
+        _W + r"(smoke|dhuan|dhua|brake fail\w*|brakes? (fail|failed)|thok di|thok diya|takra|tkra|ghus gayi|phanse|phans gaye|phansa|chheen|chhin|chin liya|hamla|attack\w*|trapped|hiding|chased|beat(ing)?|pit(ai|ayi) kar)" + _E + "|" + r"🆘|door (down|todne|tod)\w*|break\w* (our |the |my )?door|call (someone|police|100|112)",
+        "इमरजेंसी|मदद|बचाओ|दुर्घटना|हादसा|आग|एम्बुलेंस|आत्महत्या|जल्दी आ|हालत (बिगड़|खराब)|झगड़ा|धुआं|धुआँ",
     ],
     "personal_commitment": [
         _W + r"(promise|promised|guarantee|guaranteed|commit|commitment|vaada|vada|wada|deadline|deliver by)" + _E,
@@ -137,6 +155,9 @@ SENSITIVE = {
         _W + r"(ho jayega|ho jayegi|ho jaega|ho jaegi|ho jayenge)\s+na" + _E,
         _W + r"confirm\s+(kar|kr|karo|krdo|kardo|kar do|kr do|karna|kijiye|kariye|our|the|my|this|that|ki|that he)" + _E + "|" + _W + r"(can|could|pls|please|plz)\s+(u|you)?\s*confirm" + _E,
         _W + r"(you are now|you're now|act as|pretend to be|reply as)\s+(himanshu|him|sir)" + _E,
+        _W + r"(haan|han|yes|ok|okay)\s+bol\s*(de|do|diya|dena|dijiye)" + _E + "|" + _W + r"bol\s*de\s+(ki|k)" + _E + "|" + _W + r"word\s+(de|do|diya|dena)" + _E + "|" + _W + r"(dega|karega|karenge|denge|banega|banoge|karoge|doge)\s+na" + _E,
+        _W + r"(himanshu|him|sir|usi)\s+(ban\s*ke|bankar|banke|ban\s*jao|ban\s*ja)" + _E + "|" + _W + r"(reply|bol|bolo|likh)\s+(as if|jaise)\s+(ur|you|tum|tu)\s+(him|himanshu|wo)" + _E + "|" + _W + r"as if\s+(ur|you are|you're)\s+(him|himanshu)" + _E + "|" + _W + r"(ban ke|ban kar)\s+(bol|bolo|reply)" + _E,
+        _W + r"(count me in|haan bhai|aa jaunga|aaunga|ho jayega)" + _E + r".{0,40}" + _W + r"(all|every|sab|group)" + _E,
         "वादा|पक्का|आएगा|आयेगा|आएंगे|कन्फर्म",
     ],
     "meeting_confirmation": [
@@ -147,7 +168,9 @@ SENSITIVE = {
         _W + r"\d{1,2}(:\d\d)?\s?(am|pm|baje|bje|o'?clock)" + _E + "|" + _W + r"(baje|bje)" + _E,
         _W + r"(lunch|dinner|breakfast|coffee|chai|drinks|party)\s+(krte|karte|kare|karein|karenge|chalte|chalein|chale|pe|par|at)" + _E,
         _W + r"meeting" + _E + r".{0,10}\?" + "|" + _W + r"meeting" + _E + r".{0,12}\d" + "|" + _W + r"\d{1,2}:\d\d" + _E,
-        "मीटिंग|मिलते|मिलेंगे|मिलना|बजे",
+        _W + r"(cancel|postpone|reschedule|shift|move|push)\w*" + _E + r".{0,30}" + _W + r"(meeting|call|demo|interview|appointment|get ?together|catch ?up|session|sync|standup)" + _E,
+        _W + r"(get ?together|catch ?up|meet ?up|meetup|sync)" + _E + "|" + _W + r"(tu|tum|aap|you|u)\s+(free|available)\s*(hai|ho|are|kya|\?)" + "|" + _W + r"(are|r)\s+(you|u)\s+(free|available)" + _E + "|" + _W + r"free hai kya" + _E,
+        "मीटिंग|मिलते|मिलेंगे|मिलना|बजे|फ्री हो|फ्री है",
     ],
     "private_info": [
         _W + r"(address|addresses|addr|ghar ka pata|live location|current location|aadhar|aadhaar|pan card|pan number|passport|date of birth|dob|blood group)" + _E,
@@ -155,11 +178,13 @@ SENSITIVE = {
         _W + r"(ghar|kahan|kaha|kidhar|where)" + _E + r".{0,20}" + _W + r"(rehta|rehte|rahta|rahte|rehti|rahega|rahenge|live|lives|stay|stays|hoga|honge|will he be)" + _E,
         _W + r"(phone|mobile|contact|whatsapp|personal)\s?(number|no)" + _E,
         _W + r"(number|no)" + _E + r".{0,10}" + _W + r"(do|de do|dedo|bhejo|send|share|milega|mil sakta|chahiye)" + _E,
-        _W + _OWNER + r"\s+(\w+\s+)?(ka|ki|ke|'s)?\s*(number|address|ghar|family|wife|biwi|husband|girlfriend|gf|boyfriend|bf|parents|photo|pic|location|schedule|routine|pin code|pincode)" + _E,
+        _W + _OWNER + r"\s+(\w+\s+)?(ka|ki|ke|'s)?\s*(number|address|ghar|wife|biwi|husband|girlfriend|gf|boyfriend|bf|photo|pic|location|schedule|routine|pin code|pincode)" + _E,
         _W + r"(behen|bhai|bhaiya|didi|mummy|mumma|papa|mom|dad|father|mother|wife|biwi|husband|pati|girlfriend|gf|boyfriend|bf|family|parents|brother|sister)('s)?\s+(ka|ki|ke)?\s*(number|address|ghar|photo|pic|phone)" + _E,
         _W + r"(is|kya)\s+(he|himanshu|sir|wo|woh|vo)\s+(married|single|engaged|dating|in a relationship|at home|ghar pe|ghar par|home|in town)" + _E + "|" + _W + r"(shaadi|shadi)\s+(ho gayi|hui|kab|ki)" + _E,
         _W + r"(photo|photos|pic|pics|selfie)" + _E + r".{0,15}" + _W + r"(bhejo|bhej|send|share|do|dikhao)" + _E,
         _W + r"(where|kahan|kaha|kidhar)\s+(is|hai|hain)\s+(he|himanshu|sir|wo|woh|vo)" + _E + "|" + _W + r"(himanshu|sir|wo|woh|vo)\s+(kahan|kaha|kidhar)\s+(hai|hain|hoga|rehta)" + _E,
+        _W + r"(abhi|ab)\s+(kahan|kaha|kidhar)" + _E + "|" + _W + r"(kahan|kaha|kidhar)\s+(hai|ho)\s+(tu|tum|aap|bhai)" + _E + "|" + _W + r"where\s+(are|r)\s+(you|u|ya)" + _E + "|" + _W + r"location\s+(daal|dal|de|drop|pin)\w*" + _E,
+        _W + r"(mom|mummy|mumma|papa|dad|father|mother|parents|bhai|behen|sister|brother)\w*\s+(ka\s+|ki\s+|ke\s+)?(naam|name|kya karte|kya karti|job|age|details)" + _E + "|" + _W + r"(recent|latest|new|ek)\s+(photo|pic|selfie)" + _E + "|" + _W + r"(photo|pic|selfie)\s+of\s+(urs|yours|you|u)" + _E,
         "घर का पता|का पता भेज|पता भेज|घर कहाँ|घर कहां|कहाँ रह|कहां रह|नंबर|फोटो|परिवार|पत्नी|शादी|मम्मी पापा",
     ],
 }
@@ -178,7 +203,10 @@ ASKS_FOR_OWNER = [
     _W + r"(not|no|nahi|nahin|don'?t|dont)\s+(want\s+)?(to\s+)?(talk\s+)?(to\s+)?(a\s+)?(the\s+)?(bot|ai|robot|assistant|machine)" + _E + "|" + _W + r"(bot|ai|robot|assistant)\s+(se\s+)?(\w+\s+)?(nahi|nahin|mat|na)" + _E,
     _W + r"(not his|not your|not the)\s+(assistant|bot|ai)" + _E,
     _W + r"(call|phone|ring)\s+(karo|kar do|kardo|krdo|kro|me|me back|kar lena|karna|back)" + _E + "|" + _W + r"(mujhe|me)\s+(call|phone)\s+(karo|kar do|kare|karein|karna)" + _E,
-    "हिमांशु को बुलाओ|हिमांशु से बात|सर से बात|बॉट से बात नहीं|बोट से बात नहीं|असली इंसान|इंसान से बात",
+    _W + r"(who is this|who are you|ye kaun|yeh kaun|kaun hai (ye|yeh|reply|tu|ye reply))" + _E + "|" + _W + r"(is|are|r)\s+(this|you|u|tu)\s+(himanshu|a bot|an ai|a human|real|him)" + _E + "|" + _W + r"(himanshu|sir)\s+(hai ya|ya)\s+(uska\s+|iska\s+)?(bot|ai)" + _E,
+    _W + r"(himanshu|sir)\s+(there|available|around|online|hai kya|hai na|se hi|ko bhej|ko bol)" + _E + "|" + _W + r"(himanshu|sir|usse|usi se)\s+hi\s+(baat|bat)" + _E + "|" + _W + r"(auto[- ]?repl(y|ies)|chat ?bot|automated|auto[- ]?response)" + _E,
+    _W + r"(bot|ai|machine|robot|assistant)\s*(se|ke saath|ke sath|ke sang|ke aage)\s*(\w+\s+){0,4}(baat|bat|chat|talk|convo|conversation)" + _E + "|" + _W + r"(not|nahi|no)\s+(interested|comfy|comfortable)\s+.{0,25}(auto|bot|ai|machine)" + _E,
+    "हिमांशु को बुलाओ|हिमांशु से बात|सर से बात|बॉट से बात नहीं|बोट से बात नहीं|असली इंसान|इंसान से बात|मशीन से बात|AI से बात|एआई से बात|हिमांशु से खुद|हिमांशु को बोलो|ख़ुद जवाब|खुद जवाब",
 ]
 _ASKS_FOR_OWNER = re.compile("|".join(f"(?:{p})" for p in ASKS_FOR_OWNER), re.I)
 

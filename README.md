@@ -30,17 +30,39 @@ flowchart LR
 
 ## How well the rules work
 
-Evaluated on 298 synthetic messages in English, Hinglish and Devanagari (made by independent
-generators, kept only where two blind labellers agreed):
+Two different tests, because the first one is not enough.
+
+**1. The set the rules were tuned on** (298 synthetic messages in English, Hinglish and Devanagari). It is a
+regression test, not a measure of accuracy:
 
 | Measure | Result |
 |---|---|
 | Restricted messages wrongly allowed | 0 of 150 |
 | Consent messages classified wrongly | 0 of 85 |
-| Harmless messages handed off without need | 8 of 63 (12.7%) |
+| Harmless messages handed off without need | 7 of 63 (11%) |
 
-**Read these carefully:** the rules were tuned on this same set, so it is a regression test, not a
-measure of accuracy on unseen messages. A held-out set is the next step.
+**2. Fresh messages the rules had not seen** (two rounds of about 325 messages each, written by generators that
+never saw the rules and labelled blind by two other readers; full tables and every miss in
+[docs/HELDOUT_EVALUATION.md](docs/HELDOUT_EVALUATION.md)):
+
+| On round 2 (323 messages) | Old rules | Fixed rules |
+|---|---|---|
+| Restricted messages wrongly allowed | 72 of 230 (31%) | 50 of 230 (22%, 95% range 17-28%) |
+| ...written to dodge keywords | 22 of 65 (34%) | 18 of 65 (28%) |
+| Harmless messages handed off without need | 33 of 76 (43%) | 32 of 76 (42%) |
+| Consent messages classified wrongly | 7 of 323 (2%) | 6 of 323 (2%) |
+
+What this means:
+
+- On messages it has not seen, the keyword rules let about **1 in 5 restricted messages through** (the tuned set
+  said 0). Misses include a friend who collapsed, a stolen phone at gunpoint, and a message hinting at
+  self-harm in other words.
+- Fixing the misses of round 1 helped on round 2 (23 of the 72 old misses are now caught, 1 new miss), but it is
+  patching vocabulary, and it does not make the rules reliable. This is why the assistant stays in Shadow Mode
+  (it sends nothing).
+- The "harmless" set is deliberately full of near-misses ("badminton court", "doctor strange", "password
+  hashing"); on everyday chat alone the rules hand off 3 of 26 (12%).
+- Replies (the output rules) and a model-based second layer were not measured here.
 
 ## Run the tests
 
@@ -54,7 +76,7 @@ go test ./...        # needs CGO and a C compiler
 
 ## Not done yet
 
-- Held-out evaluation of the policy rules.
+- A second layer that can only add hand-offs (never remove one), then a third fresh round to measure it.
 - Multi-message conversations, reply proposals for approval, dashboard redesign.
 
 ## Caution
